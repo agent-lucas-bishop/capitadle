@@ -1,0 +1,439 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --airline-blue: #0B1D3A;
+  --airline-blue-light: #1A3A6B;
+  --airline-blue-mid: #2A5298;
+  --sky-blue: #4A90D9;
+  --gold: #C5A55A;
+  --gold-light: #E8D5A3;
+  --white: #FFFFFF;
+  --off-white: #F4F1EC;
+  --paper: #F9F6F0;
+  --text-dark: #1A1A2E;
+  --text-muted: #6B7280;
+  --border: #D1D5DB;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --perforated: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent 8px,
+    var(--border) 8px,
+    var(--border) 16px
+  );
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--off-white);
+  color: var(--text-dark);
+  min-height: 100vh;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(74, 144, 217, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(197, 165, 90, 0.05) 0%, transparent 50%);
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mono {
+  font-family: 'Space Mono', monospace;
+}
+
+.display {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Boarding pass card */
+.boarding-pass {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  position: relative;
+}
+
+.boarding-pass::before,
+.boarding-pass::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: var(--off-white);
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.boarding-pass::before { left: -12px; }
+.boarding-pass::after { right: -12px; }
+
+.perforated-line {
+  border-top: 2px dashed var(--border);
+  margin: 0 24px;
+}
+
+/* Split flap style */
+.split-flap {
+  font-family: 'Space Mono', monospace;
+  background: var(--airline-blue);
+  color: var(--gold);
+  padding: 4px 8px;
+  border-radius: 4px;
+  display: inline-block;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* Stamp overlay */
+.stamp {
+  border: 3px solid var(--danger);
+  color: var(--danger);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  transform: rotate(-12deg);
+  opacity: 0.7;
+  font-size: 0.75rem;
+}
+
+.stamp.success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+/* Animations */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes flipIn {
+  0% { transform: perspective(400px) rotateX(90deg); opacity: 0; }
+  40% { transform: perspective(400px) rotateX(-10deg); }
+  70% { transform: perspective(400px) rotateX(5deg); }
+  100% { transform: perspective(400px) rotateX(0deg); opacity: 1; }
+}
+
+@keyframes stampIn {
+  0% { transform: rotate(-12deg) scale(3); opacity: 0; }
+  50% { transform: rotate(-12deg) scale(0.9); opacity: 0.8; }
+  100% { transform: rotate(-12deg) scale(1); opacity: 0.7; }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out forwards;
+}
+
+.animate-flip {
+  animation: flipIn 0.5s ease-out forwards;
+}
+
+.animate-stamp {
+  animation: stampIn 0.4s ease-out forwards;
+}
+
+/* Guess row */
+.guess-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.guess-row:last-child {
+  border-bottom: none;
+}
+
+/* Input */
+.guess-input {
+  width: 100%;
+  padding: 14px 20px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 1rem;
+  background: var(--white);
+  transition: all 0.2s;
+  outline: none;
+}
+
+.guess-input:focus {
+  border-color: var(--airline-blue-mid);
+  box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15);
+}
+
+.guess-input::placeholder {
+  color: var(--text-muted);
+  font-family: 'Inter', sans-serif;
+}
+
+/* Autocomplete */
+.autocomplete-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+  margin-top: 4px;
+}
+
+.autocomplete-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+  display: flex;
+  justify-content: space-between;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.active {
+  background: rgba(42, 82, 152, 0.08);
+}
+
+.autocomplete-item .country {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Button */
+.btn {
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn-primary {
+  background: var(--airline-blue);
+  color: var(--gold);
+}
+
+.btn-primary:hover {
+  background: var(--airline-blue-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(11, 29, 58, 0.3);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-secondary {
+  background: var(--gold);
+  color: var(--airline-blue);
+}
+
+.btn-share {
+  background: var(--success);
+  color: white;
+}
+
+.btn-share:hover {
+  background: #16a34a;
+}
+
+/* Clue card */
+.clue-card {
+  background: var(--paper);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.clue-card .clue-icon {
+  font-size: 1.4rem;
+  width: 32px;
+  text-align: center;
+}
+
+.clue-card .clue-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-muted);
+}
+
+.clue-card .clue-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--airline-blue);
+}
+
+.clue-card.locked {
+  opacity: 0.3;
+}
+
+.clue-card.locked .clue-value {
+  filter: blur(6px);
+  user-select: none;
+}
+
+/* Stats modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  background: var(--white);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+/* Distribution bar */
+.dist-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.dist-bar .bar-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  width: 16px;
+  text-align: right;
+}
+
+.dist-bar .bar-fill {
+  background: var(--airline-blue-mid);
+  color: white;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 4px;
+  min-width: 24px;
+  text-align: right;
+}
+
+.dist-bar .bar-fill.highlight {
+  background: var(--success);
+}
+
+/* Direction indicator */
+.direction-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.distance-text {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Proximity bar */
+.proximity-bar {
+  height: 4px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  width: 60px;
+}
+
+.proximity-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+/* Header */
+.header {
+  background: var(--airline-blue);
+  color: var(--white);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.header-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.header-icon {
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.2rem;
+  padding: 8px;
+}
+
+.header-icon:hover {
+  opacity: 1;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .header-title { font-size: 1.2rem; }
+  .modal-content { padding: 24px; }
+  .clue-card { padding: 10px 12px; }
+}
